@@ -4,6 +4,7 @@ A Composer **library** for Laravel 13 / PHP 8.4+: stored notifications with read
 
 ## Commands
 
+- **Gate:** `pnpm check && composer larastan && composer test` (root `verify` in `.tituskirch-skills.json`).
 - `composer test` (`-- --filter=X` for one test), `composer test:fast` (parallel), `composer test:coverage` — CI gates at 90%.
 - `composer pint` (check) / `composer pint:fix`, `composer larastan`.
 - `pnpm check` / `pnpm check:fix` — oxlint + oxfmt.
