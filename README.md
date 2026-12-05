@@ -2,7 +2,7 @@
 
 # 🔔 laravel-notification-delivery
 
-**The layer Laravel's notifications leave out — stored notifications with read state, per-recipient channel preferences, and a gate chain that decides delivery before `via()` runs.**
+**Notification delivery for Laravel — stored notifications with read state, per-recipient channel preferences, and a gate chain that decides delivery before `via()` runs.**
 
 [![Latest Version on Packagist](https://img.shields.io/packagist/v/kirchdev/laravel-notification-delivery.svg?style=flat-square&color=4f46e5)](https://packagist.org/packages/kirchdev/laravel-notification-delivery)
 [![Total Downloads](https://img.shields.io/packagist/dt/kirchdev/laravel-notification-delivery.svg?style=flat-square&color=4f46e5)](https://packagist.org/packages/kirchdev/laravel-notification-delivery)
