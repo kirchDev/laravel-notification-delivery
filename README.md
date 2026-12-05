@@ -2,7 +2,7 @@
 
 # 🔔 laravel-notification-delivery
 
-**The layer Laravel's notifications leave out — stored notifications with read state, per-recipient channel preferences, and a gate chain that decides delivery before `via()` runs.**
+**Notification delivery for Laravel — stored notifications with read state, per-recipient channel preferences, and a gate chain that decides delivery before `via()` runs.**
 
 [![Latest Version on Packagist](https://img.shields.io/packagist/v/kirchdev/laravel-notification-delivery.svg?style=flat-square&color=4f46e5)](https://packagist.org/packages/kirchdev/laravel-notification-delivery)
 [![Total Downloads](https://img.shields.io/packagist/dt/kirchdev/laravel-notification-delivery.svg?style=flat-square&color=4f46e5)](https://packagist.org/packages/kirchdev/laravel-notification-delivery)
@@ -10,6 +10,8 @@
 [![PHP Version](https://img.shields.io/packagist/dependency-v/kirchdev/laravel-notification-delivery/php?style=flat-square&color=8993be)](https://packagist.org/packages/kirchdev/laravel-notification-delivery)
 [![Laravel Version](https://img.shields.io/packagist/dependency-v/kirchdev/laravel-notification-delivery/illuminate%2Fsupport?style=flat-square&label=laravel&color=ff2d20)](https://packagist.org/packages/kirchdev/laravel-notification-delivery)
 [![License: MIT](https://img.shields.io/packagist/l/kirchdev/laravel-notification-delivery.svg?style=flat-square&color=10b981)](LICENSE)
+
+**Looking for Laravel for Rust or Laravel for Go?** → [laravel-rust-notification-delivery](https://github.com/kirchDev/laravel-rust-notification-delivery) · [laravel-go-notification-delivery](https://github.com/kirchDev/laravel-go-notification-delivery)
 
 </div>
 
