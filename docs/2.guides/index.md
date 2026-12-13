@@ -4,7 +4,7 @@ description: 'The tasks a consuming application performs against the delivery la
 icon: 'lucide:book-open'
 ---
 
-Each page is one task, start to finish. Installation is not among them — the [README](https://github.com/kirchDev/laravel-notification-delivery/blob/main/README.md) covers it, and a second copy would be the one that goes stale.
+Each page is one task, start to finish. Installation is not among them — [Get started](/#get-started) on the overview covers it, and a second copy would be the one that goes stale.
 
 ::page-cards
 ::
