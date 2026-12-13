@@ -1,8 +1,11 @@
 <div align="center">
 
-# 🔔 laravel-notification-delivery
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/_assets/brand/wordmark-dark.svg">
+  <img alt="laravel-notification-delivery" src="docs/_assets/brand/wordmark.svg" height="40">
+</picture>
 
-**The layer Laravel's notifications leave out — stored notifications with read state, per-recipient channel preferences, and a gate chain that decides delivery before `via()` runs.**
+**Notification delivery for Laravel — stored notifications with read state, per-recipient channel preferences, and a gate chain that decides delivery before `via()` runs.**
 
 [![Latest Version on Packagist](https://img.shields.io/packagist/v/kirchdev/laravel-notification-delivery.svg?style=flat-square&color=4f46e5)](https://packagist.org/packages/kirchdev/laravel-notification-delivery)
 [![Total Downloads](https://img.shields.io/packagist/dt/kirchdev/laravel-notification-delivery.svg?style=flat-square&color=4f46e5)](https://packagist.org/packages/kirchdev/laravel-notification-delivery)
@@ -10,6 +13,8 @@
 [![PHP Version](https://img.shields.io/packagist/dependency-v/kirchdev/laravel-notification-delivery/php?style=flat-square&color=8993be)](https://packagist.org/packages/kirchdev/laravel-notification-delivery)
 [![Laravel Version](https://img.shields.io/packagist/dependency-v/kirchdev/laravel-notification-delivery/illuminate%2Fsupport?style=flat-square&label=laravel&color=ff2d20)](https://packagist.org/packages/kirchdev/laravel-notification-delivery)
 [![License: MIT](https://img.shields.io/packagist/l/kirchdev/laravel-notification-delivery.svg?style=flat-square&color=10b981)](LICENSE)
+
+**Looking for Laravel for Rust or Laravel for Go?** → [laravel-rust-notification-delivery](https://github.com/kirchDev/laravel-rust-notification-delivery) · [laravel-go-notification-delivery](https://github.com/kirchDev/laravel-go-notification-delivery)
 
 </div>
 
@@ -310,6 +315,10 @@ PRs welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). Conventional Commits req
 
 > [!TIP]
 > Run `pnpm check:fix` (Node tooling) and `composer pint:fix` (PHP) before pushing — CI will catch what husky missed.
+
+## 🎨 Assets & Branding
+
+The [wordmark](docs/_assets/brand/wordmark.svg) pairs an [AI-generated image mark](docs/_assets/brand/mark.svg) (placeholder artwork) with lettering set in Geist Bold. [Branding details](docs/3.contributing/3.branding.md)
 
 ## 🛣️ Versioning
 
