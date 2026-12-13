@@ -1,6 +1,9 @@
 <div align="center">
 
-# 🔔 laravel-notification-delivery
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/_assets/brand/wordmark-dark.svg">
+  <img alt="laravel-notification-delivery" src="docs/_assets/brand/wordmark.svg" height="40">
+</picture>
 
 **Notification delivery for Laravel — stored notifications with read state, per-recipient channel preferences, and a gate chain that decides delivery before `via()` runs.**
 
@@ -312,6 +315,10 @@ PRs welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). Conventional Commits req
 
 > [!TIP]
 > Run `pnpm check:fix` (Node tooling) and `composer pint:fix` (PHP) before pushing — CI will catch what husky missed.
+
+## 🎨 Assets & Branding
+
+The [wordmark](docs/_assets/brand/wordmark.svg) pairs an [AI-generated image mark](docs/_assets/brand/mark.svg) (placeholder artwork) with lettering set in Geist Bold. [Branding details](docs/3.contributing/3.branding.md)
 
 ## 🛣️ Versioning
 
