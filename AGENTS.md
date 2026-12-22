@@ -10,7 +10,7 @@ A Composer **library** for Laravel 13 / PHP 8.4+: stored notifications with read
 - `pnpm check` / `pnpm check:fix` — oxlint + oxfmt.
 - Husky + lint-staged run these on commit; never `--no-verify` unless asked.
 
-Conventional Commits (commitlint). Branch off `dev`, PR into `dev`; release-please cuts from `main`.
+Conventional Commits (commitlint). Branch off `dev`, PR into `dev`; bumpthis cuts from `main`.
 
 ## Architecture
 
