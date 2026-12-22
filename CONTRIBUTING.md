@@ -34,7 +34,7 @@ The commit hook runs Pint and Larastan on PHP, oxlint on JS and oxfmt on JS / JS
 
 ## Releases
 
-[release-please](https://github.com/googleapis/release-please) versions from the `feat:`/`fix:` commits that reach `main` through the promotion PR; merging its release PR tags the release and Packagist picks it up.
+[bumpthis](https://github.com/kirchDev/bumpthis) versions from the `feat:`/`fix:` commits that reach `main` through the promotion PR; merging its release PR tags the release and Packagist picks it up.
 
 ## Coding agents
 

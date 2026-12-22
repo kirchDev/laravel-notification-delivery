@@ -1,7 +1,7 @@
 {
   "$schema": "https://getcomposer.org/schema.json",
   "name": "kirchdev/laravel-notification-delivery",
-  "description": "The layer Laravel's notifications leave out: stored notifications with read state, per-recipient channel preferences, and a gate chain that decides delivery before via() runs.",
+  "description": "Notification delivery for Laravel: stored notifications with read state, per-recipient channel preferences, and a gate chain that decides delivery before via() runs.",
   "type": "library",
   "license": "MIT",
   "keywords": [
