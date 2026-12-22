@@ -1,5 +1,17 @@
 # Changelog
 
+# 0.4.0 (2026-12-22)
+
+## Features
+
+- **docs:** add the generated brand assets (#36, [828f9b1](https://github.com/kirchdev/laravel-notification-delivery/commit/828f9b1e54feda1234dd41b4b20938efea67d488))
+
+## Documentation
+
+- **agents:** name the gate command first (#29, [7c91dce](https://github.com/kirchdev/laravel-notification-delivery/commit/7c91dce393f0d8e10b7e37155a9ce606d759f589))
+- link the package's ports to the other Laravel stacks (#29, [4d2eb6f](https://github.com/kirchdev/laravel-notification-delivery/commit/4d2eb6f87e08d4b0e6c9a8639a76aefb34a0d703))
+- name the frameworks Laravel for Go and Laravel for Rust (#33, [ce8ce2b](https://github.com/kirchdev/laravel-notification-delivery/commit/ce8ce2be5a5f42f7088d84a1513a436cacfc5ede))
+
 ## [0.3.1](https://github.com/kirchDev/laravel-notification-delivery/compare/v0.3.0...v0.3.1) (2026-11-25)
 
 
