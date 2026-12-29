@@ -41,3 +41,5 @@ jobs:
       laravel-versions: '["13.*"]'
       illuminate-packages: '["bus", "console", "contracts", "database", "events", "notifications", "queue", "support"]'
       postgres-database: notification_delivery_test
+      mysql: true
+      mariadb: true
