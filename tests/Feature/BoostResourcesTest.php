@@ -2,7 +2,22 @@
 
 declare(strict_types=1);
 
+use Illuminate\Notifications\Events\NotificationSent;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Route;
+use KirchDev\NotificationDelivery\Channels\InboxChannel;
+use KirchDev\NotificationDelivery\Channels\LiveChannel;
+use KirchDev\NotificationDelivery\Contracts\SuppressionPolicy;
+use KirchDev\NotificationDelivery\Enums\ChannelPreference;
+use KirchDev\NotificationDelivery\Enums\CoreChannel;
+use KirchDev\NotificationDelivery\Events\NotificationBroadcasted;
+use KirchDev\NotificationDelivery\Support\NeverSuppress;
+use KirchDev\NotificationDelivery\Tests\Fixtures\Boost\MemberInvited;
+use KirchDev\NotificationDelivery\Tests\Fixtures\Boost\OrganisationNotification;
+use KirchDev\NotificationDelivery\Tests\Fixtures\DropEverything;
 
 /**
  * The directory Laravel Boost discovers this package's resources in. Boost reads the consumer's
@@ -226,6 +241,17 @@ function skillFrontmatter(string $content): array
     return $frontmatter;
 }
 
+function notificationDeliverySkill(): string
+{
+    return (string) file_get_contents(boostPath('skills/notification-delivery-development/SKILL.md'));
+}
+
+function fakeBoostDelivery(): void
+{
+    config(['mail.default' => 'array']);
+    Event::fake([NotificationBroadcasted::class, NotificationSent::class]);
+}
+
 it('exposes the two directories Boost discovers a third-party package by', function () {
     expect(is_dir(boostPath('guidelines')))->toBeTrue()
         ->and(is_dir(boostPath('skills')))->toBeTrue();
@@ -291,4 +317,110 @@ it('gives every skill the frontmatter Boost requires', function () {
         expect($frontmatter['name'] ?? '')->toBe(basename($directory), $file)
             ->and($frontmatter['description'] ?? '')->not->toBe('', $file);
     }
+});
+
+it('publishes exactly the PHP examples exercised by the delivery tests', function () {
+    // Match the executable fixtures without evaluating Markdown as PHP.
+    $examples = [];
+    foreach (['OrganisationNotification', 'MemberInvited', 'invitationDelivery'] as $name) {
+        $source = file_get_contents(__DIR__.'/../Fixtures/Boost/'.$name.'.php');
+        $examples[] = str($source)
+            ->after('namespace KirchDev\NotificationDelivery\Tests\Fixtures\Boost;')
+            ->trim()->toString();
+    }
+
+    preg_match_all('/^```php\R(.*?)\R```$/ms', notificationDeliverySkill(), $matches);
+
+    expect($matches[1])->toEqualCanonicalizing($examples)
+        ->and(renderGuideline(boostPath('guidelines/core.blade.php')))->toContain(
+            '`OrganisationNotification::MemberInvited`',
+            "`Notification::send(\$user, new MemberInvited('Acme'))`",
+        );
+});
+
+it('delivers the invitation declared in the Boost skill through inbox, live and mail', function () {
+    fakeBoostDelivery();
+
+    $user = makeUser();
+    $invitation = new MemberInvited('Acme');
+    $definition = $invitation->type()->definition();
+
+    expect($definition->isLocked(CoreChannel::Inbox))->toBeTrue()
+        ->and($definition->defaultPreference(CoreChannel::Mail))->toBe(ChannelPreference::WhenAway)
+        ->and($invitation->via($user))->toBe([InboxChannel::class, LiveChannel::class, 'mail'])
+        ->and(OrganisationNotification::MemberRemoved->definition()->channels())->toBe([CoreChannel::Inbox]);
+
+    Notification::send($user, $invitation);
+
+    $row = $user->deliveredNotifications()->sole();
+    expect($row->type)->toBe('organisation.member.invited')
+        ->and($row->payload['name'])->toBe('notifications.member_invited')
+        ->and($row->payload['payload'])->toBe(['organisation' => 'Acme'])
+        ->and(Mail::mailer()->getSymfonyTransport()->messages())->toHaveCount(1);
+
+    Event::assertDispatchedTimes(NotificationBroadcasted::class, 1);
+    Event::assertDispatched(NotificationBroadcasted::class, fn ($event) => $event->notification->announce);
+});
+
+it('honours the documented mail preference and suppression decision', function (
+    ChannelPreference $choice,
+    string $decision,
+    bool $mail,
+    bool $hasAddress = true,
+) {
+    $route = $hasAddress ? 'yes' : 'no';
+    $channels = $mail ? '`inbox`, `live`, `mail`' : '`inbox`, `live`';
+    $row = "| {$route} | `{$choice->name}` | `{$decision}()` | {$channels} |";
+    foreach ([notificationDeliverySkill(), renderGuideline(boostPath('guidelines/core.blade.php'))] as $resource) {
+        expect(preg_replace('/ +/', ' ', $resource))->toContain($row);
+    }
+
+    fakeBoostDelivery();
+    app()->instance(SuppressionPolicy::class, match ($decision) {
+        'send' => new NeverSuppress,
+        'drop' => new DropEverything,
+    });
+    $user = $hasAddress ? makeUser() : makeUser('');
+
+    require __DIR__.'/../Fixtures/Boost/invitationDelivery.php';
+
+    $sent = Event::dispatched(NotificationSent::class)->pluck('0.channel')->all();
+    $expected = $mail
+        ? [InboxChannel::class, LiveChannel::class, 'mail']
+        : [InboxChannel::class, LiveChannel::class];
+
+    expect($sent)->toBe($expected)
+        ->and(Mail::mailer()->getSymfonyTransport()->messages())->toHaveCount($mail ? 1 : 0)
+        ->and($user->deliveredNotifications()->sole()->type)->toBe('organisation.member.invited');
+    Event::assertDispatchedTimes(NotificationBroadcasted::class, 1);
+    Event::assertDispatched(NotificationBroadcasted::class, fn ($event) => $event->notification->announce);
+})->with([
+    'WhenAway allows mail' => [ChannelPreference::WhenAway, 'send', true],
+    'WhenAway honours a drop' => [ChannelPreference::WhenAway, 'drop', false],
+    'Always bypasses a drop' => [ChannelPreference::Always, 'drop', true],
+    'Off blocks even permitted mail' => [ChannelPreference::Off, 'send', false],
+    'Always still needs a mail route' => [ChannelPreference::Always, 'send', false, false],
+]);
+
+it('leaves a plain Laravel password reset request outside the delivery skill', function () {
+    $skill = notificationDeliverySkill();
+    $guideline = renderGuideline(boostPath('guidelines/core.blade.php'));
+    $native = "For “Send Laravel's built-in password reset email”, use Laravel directly.";
+
+    expect(skillFrontmatter($skill)['description'])
+        ->toContain('kirchdev/laravel-notification-delivery', 'Skip plain Laravel notifications')
+        ->and($guideline)->toContain('Use `notification-delivery-development`', $native)
+        ->and($skill)->toContain($native);
+
+    fakeBoostDelivery();
+    Route::get('/reset-password/{token}', fn () => '')->name('password.reset');
+    app()->instance(SuppressionPolicy::class, new DropEverything);
+    $user = makeUser();
+
+    $user->sendPasswordResetNotification('test-token');
+
+    expect(Event::dispatched(NotificationSent::class)->pluck('0.channel')->all())->toBe(['mail'])
+        ->and(Mail::mailer()->getSymfonyTransport()->messages())->toHaveCount(1)
+        ->and($user->deliveredNotifications()->count())->toBe(0);
+    Event::assertNotDispatched(NotificationBroadcasted::class);
 });

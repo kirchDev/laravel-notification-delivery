@@ -1,11 +1,14 @@
 # Laravel Notification Delivery
 
-`kirchdev/laravel-notification-delivery` adds the layer Laravel's notifications leave out: stored
-notifications with read state, per-recipient channel preferences, and a gate chain that decides
-delivery before `via()` runs. Everything is configured in `config/notification-delivery.php`.
+`kirchdev/laravel-notification-delivery` adds stored notifications with read state and per-recipient
+channel preferences. `TypedNotification::via()` runs the gate chain to choose channels. Configure
+the package in `config/notification-delivery.php`.
 
-Every notification stays an `Illuminate\Notifications\Notification`, every channel stays a Laravel
-channel, and `Notification::send()` stays the entry point. Only the decision changes hands.
+Use `notification-delivery-development` for typed notifications, inboxes, channel preferences
+and suppression policies. Keep Laravel's `Notification::send()` as the entry point.
+
+For “Send Laravel's built-in password reset email”, use Laravel directly.
+A plain Laravel notification keeps its own `via()` and bypasses the package's gate chain.
 
 ## Setup order (do not reorder)
 - Publish the config first: `{{ $assist->artisanCommand('vendor:publish --tag=notification-delivery-config') }}`.
@@ -57,6 +60,24 @@ job takes its queue settings from the notification, so declare them there as for
 notification: `viaQueues()`, `#[Queue]`, `#[Tries]`, `ShouldBeEncrypted`, `middleware()`. Only
 `retryUntil()` is ignored.
 
+## Invitation example
+In the `notification-delivery-development` skill, `MemberInvited` extends `TypedNotification`.
+Its type `OrganisationNotification::MemberInvited` locks `inbox` and enables `live` and `mail`
+by default. Use `UpdateNotificationPreference` to change the recipient's mail choice.
+For a persisted recipient, `Notification::send($user, new MemberInvited('Acme'))`
+stores one inbox row. The `live` channel sets `announce` on the same broadcast. Only `WhenAway`
+consults the policy for mail.
+
+| Mail route | Mail choice | Policy if asked | Selected channels       |
+| :--------- | :---------- | :-------------- | :---------------------- |
+| yes        | `WhenAway`  | `send()`        | `inbox`, `live`, `mail` |
+| yes        | `WhenAway`  | `drop()`        | `inbox`, `live`         |
+| yes        | `Always`    | `drop()`        | `inbox`, `live`, `mail` |
+| yes        | `Off`       | `send()`        | `inbox`, `live`         |
+| no         | `Always`    | `send()`        | `inbox`, `live`         |
+
+`Always` bypasses suppression. Availability still comes first, so it requires a mail route.
+
 ## Managing the inbox
 - The package ships **no routes and no controllers**. Every operation is a plain action under
   `KirchDev\NotificationDelivery\Actions`, all with `execute(...)`: `ListNotifications`,
@@ -68,8 +89,8 @@ notification: `viaQueues()`, `#[Queue]`, `#[Tries]`, `ShouldBeEncrypted`, `middl
   quietable channel accepts `Off`, `WhenAway` or `Always` (skips the `SuppressionPolicy`), any other
   channel `Off` or `On`; anything else throws `InvalidArgumentException`. Offer the options from
   `ChannelPreference::acceptedBy($channel)` or the listing row's `quietable`, never hard-coded.
-- It takes `null` to **clear** a preference, which is not the same as `Off`. Off is off; null puts
-  the recipient back on the type's default.
+- Pass `null` to **clear** a preference. Clearing a type row restores the group preference, if any,
+  then the type default. Pass `Off` to keep the channel off.
 - `ListNotificationPreferences` rows carry `preference` (`off` / `on` / `when_away` / `always`) and
   `quietable` — there is no `enabled` key.
 - A preference resolves **row-wise**: the one row that says whether a channel is on also says whether
