@@ -12,12 +12,30 @@ use KirchDev\NotificationDelivery\Support\DeliveryDecision;
 use KirchDev\NotificationDelivery\Support\DeliveryResolver;
 use KirchDev\NotificationDelivery\Tests\Fixtures\BroadcastRoutingUser;
 use KirchDev\NotificationDelivery\Tests\Fixtures\Notification\TestNotificationType;
+use KirchDev\NotificationDelivery\Tests\Fixtures\User;
 
 it('lets a recipient name its own broadcast channel', function () {
     $user = BroadcastRoutingUser::create(['name' => 'B', 'email' => 'b@example.com']);
     $event = new NotificationBroadcasted($user, notificationOf()->payload($user));
 
     expect($event->broadcastOn()[0]->name)->toBe('private-inbox.'.$user->getKey());
+});
+
+it('broadcasts on every channel a recipient names, as Laravel does', function () {
+    $user = new class extends User
+    {
+        /** @return list<string> */
+        public function receivesBroadcastNotificationsOn(): array
+        {
+            return ['inbox.1', 'team.7'];
+        }
+    };
+
+    $names = fn (object $event): array => array_map(fn ($channel) => $channel->name, $event->broadcastOn());
+
+    expect($names(new NotificationBroadcasted($user, notificationOf()->payload($user))))
+        ->toBe(['private-inbox.1', 'private-team.7'])
+        ->and($names(new NotificationRead($user, null, 0)))->toBe(['private-inbox.1', 'private-team.7']);
 });
 
 it('names a channel for a notifiable with no key at all', function () {
