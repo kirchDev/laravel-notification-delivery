@@ -1,5 +1,11 @@
 # Changelog
 
+# 0.4.2 (2026-12-29)
+
+## Documentation
+
+- **boost:** verify notification examples against delivery rules (#52, [2519d54](https://github.com/kirchdev/laravel-notification-delivery/commit/2519d54cd6c079305721e580a1784ae32d699308)) [#37](https://github.com/kirchdev/laravel-notification-delivery/issues/37)
+
 # 0.4.1 (2026-12-29)
 
 ## Bug Fixes
