@@ -195,7 +195,7 @@ Event::listen(function (NotificationRead $event) {
 });
 ```
 
-Both broadcast on Laravel's own private channel convention (`App.Models.User.1`, or whatever the recipient answers from `receivesBroadcastNotificationsOn()`), so an application already broadcasting notifications keeps its channel authorisation.
+Both broadcast on Laravel's own private channel convention (`App.Models.User.1`, or whatever the recipient answers from `receivesBroadcastNotificationsOn()` — one name or several), so an application already broadcasting notifications keeps its channel authorisation.
 
 > [!NOTE]
 > `DeliveredNotification::markAsRead()` is raw persistence and fires nothing — go through the actions. A type's `broadcast: false` does not silence `NotificationRead`, since the unread count spans every type.
