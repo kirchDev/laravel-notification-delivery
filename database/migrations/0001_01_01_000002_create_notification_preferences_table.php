@@ -24,7 +24,7 @@ return new class extends Migration
             // Either a type key ('organisation.member.invited') or a group key
             // ('group:organisation'). One prefix, not a second schema.
             $table->string('type');
-            $table->string('channel');
+            $table->string('channel', $this->channelLength($morphKeyType));
             $table->boolean('enabled');
             $table->timestamps();
 
@@ -39,6 +39,17 @@ return new class extends Migration
     public function down(): void
     {
         Schema::dropIfExists(config('notification-delivery.table_names.preferences', 'notification_preferences'));
+    }
+
+    /**
+     * MySQL allows 3072 bytes in an index and counts four for a character. Three columns of 255
+     * leave notification_preferences_unique room for an integer key, but not for the 36 or 26
+     * characters of a UUID or a ULID. The length depends on the key type alone, never on the
+     * driver, so one configuration has one schema.
+     */
+    private function channelLength(string $morphKeyType): int
+    {
+        return in_array($morphKeyType, ['uuid', 'ulid'], true) ? 191 : 255;
     }
 
     private function addPrimaryKey(Blueprint $table, string $column, string $type): void

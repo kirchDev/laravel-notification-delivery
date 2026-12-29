@@ -1,6 +1,6 @@
 # kirchdev/laravel-notification-delivery
 
-A Composer **library** for Laravel 13 / PHP 8.4+: stored notifications with read state, per-recipient channel preferences, and a gate chain that decides delivery before `via()` runs. It adds a layer and replaces nothing — notifications, channels and `Notification::send()` stay Laravel's own. No host app: tests run on `orchestra/testbench` with in-memory SQLite (CI adds PostgreSQL).
+A Composer **library** for Laravel 13 / PHP 8.4+: stored notifications with read state, per-recipient channel preferences, and a gate chain that decides delivery before `via()` runs. It adds a layer and replaces nothing — notifications, channels and `Notification::send()` stay Laravel's own. No host app: tests run on `orchestra/testbench` with in-memory SQLite (CI adds PostgreSQL, MySQL and MariaDB).
 
 ## Commands
 
@@ -33,6 +33,7 @@ Conventional Commits (commitlint). Branch off `dev`, PR into `dev`; bumpthis cut
 - `DeviceSessionSuppression` reads **`user_devices.last_seen_at`, never `users.last_seen_at`** — that column belongs to the application and may not exist.
 - **A renamed morph key column goes into `getFillable()`**, not `isFillable()` — `fillableFromArray()` drops it before `isFillable()` is asked.
 - Set `notification-delivery.keys.*` and `table_names.*` **before** running the published migrations; `notifiable_morph_key_type` must match the notified models' key type.
+- **MySQL caps an index at 3072 bytes**, four per character: `notification_preferences_unique` fits only because `channel` is 191 long for UUID and ULID recipients. SQLite, PostgreSQL and MariaDB accept a longer one, so only MySQL shows the mistake.
 - Migrations are **publish-only** (`runsMigrations()` stays off; `vendor:publish --tag=notification-delivery-migrations`). The test suite loads the package path in `tests/TestCase.php`.
 - Source migrations are named **`0001_01_01_<sequence>_<migration>`**; a new one takes the next free sequence — that order is the only dependency order. `MigrationPublishingTest` asserts names and publish order.
 - Published paths contain a literal `/./`; assertions must normalise it (`normalisePath()` in `MigrationPublishingTest`).

@@ -94,6 +94,18 @@ abstract class TestCase extends Orchestra
                 'password' => getenv('DB_PASSWORD') ?: 'notification_delivery',
                 'prefix' => '',
             ],
+            'mysql', 'mariadb' => [
+                'driver' => $driver,
+                'host' => getenv('DB_HOST') ?: '127.0.0.1',
+                'port' => getenv('DB_PORT') ?: '3306',
+                'database' => getenv('DB_DATABASE') ?: 'notification_delivery_test',
+                'username' => getenv('DB_USERNAME') ?: 'notification_delivery',
+                'password' => getenv('DB_PASSWORD') ?: 'notification_delivery',
+                'charset' => 'utf8mb4',
+                'collation' => 'utf8mb4_unicode_ci',
+                'prefix' => '',
+                'strict' => true,
+            ],
             default => [
                 'driver' => 'sqlite',
                 'database' => ':memory:',
