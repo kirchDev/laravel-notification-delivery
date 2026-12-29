@@ -1,5 +1,11 @@
 # Changelog
 
+# 0.4.1 (2026-12-29)
+
+## Bug Fixes
+
+- **migrations:** migrate UUID and ULID recipients on MySQL (#49, [c2b34ee](https://github.com/kirchdev/laravel-notification-delivery/commit/c2b34ee1c65355c5e040e5a487e33a689e840574))
+
 # 0.4.0 (2026-12-29)
 
 ## Features
