@@ -99,7 +99,7 @@ The notification itself extends `TypedNotification` and implements `type()` and 
 - **🎚️ Preferences that resolve three ways** — per type, per group, or the type's own default. Sparse storage means a new type ships with a sensible default and no backfill.
 - **🚪 A gate chain before `via()`** — availability, locked channels, the recipient's choice, then your own suppression policy.
 - **🧩 Channels are an interface, not an enum** — the package ships `inbox`, `live` and `mail`; you add push, SMS or anything else with your own enum. Nothing here is closed.
-- **⏳ Deferred delivery** — `via()` cannot wait, so a held-back channel leaves it and a job re-checks later, delivering only if the notification is still unread.
+- **⏳ Deferred delivery** — `via()` cannot wait, so a held-back channel leaves it and a job re-checks later, delivering only if the notification is still unread. The job honours the notification's own queue settings, encryption included.
 - **📡 One broadcast, two jobs** — the same event carries the data sync **and** the interruption, so switching the toast off never leaves the bell stale.
 - **🧰 Config-driven schema** — models, table names, morph key column and key types (`id` / `uuid` / `ulid`) all overridable.
 - **🧪 Library-grade** — Pest 5 + Testbench, no host app needed.
@@ -195,7 +195,7 @@ Event::listen(function (NotificationRead $event) {
 });
 ```
 
-Both broadcast on Laravel's own private channel convention (`App.Models.User.1`, or whatever the recipient answers from `receivesBroadcastNotificationsOn()`), so an application already broadcasting notifications keeps its channel authorisation.
+Both broadcast on Laravel's own private channel convention (`App.Models.User.1`, or whatever the recipient answers from `receivesBroadcastNotificationsOn()` — one name or several), so an application already broadcasting notifications keeps its channel authorisation.
 
 > [!NOTE]
 > `DeliveredNotification::markAsRead()` is raw persistence and fires nothing — go through the actions. A type's `broadcast: false` does not silence `NotificationRead`, since the unread count spans every type.
