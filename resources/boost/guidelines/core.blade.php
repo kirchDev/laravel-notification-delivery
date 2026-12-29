@@ -52,7 +52,10 @@ Per notification and channel, in order; each gate can stop the chain.
 
 `via()` cannot wait: it is evaluated once, synchronously. A policy that defers therefore drops the
 channel from `via()` and schedules `DeliverDeferredNotification` instead, which re-checks gates 1–3
-when the delay expires — not the policy again — and delivers if the notification is still unread.
+when the delay expires — not the policy again — and delivers if the notification is still unread. The
+job takes its queue settings from the notification, so declare them there as for any queued Laravel
+notification: `viaQueues()`, `#[Queue]`, `#[Tries]`, `ShouldBeEncrypted`, `middleware()`. Only
+`retryUntil()` is ignored.
 
 ## Managing the inbox
 - The package ships **no routes and no controllers**. Every operation is a plain action under
