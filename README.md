@@ -264,6 +264,21 @@ Then list it in `notification-delivery.channels.enums`.
 | `delivered_notifications`  | `notifiable_type`, morph key, `type`, `payload`, `read_at`, timestamps |
 | `notification_preferences` | notifiable morph, `type`, `channel`, `enabled`, `bypass_suppression`   |
 
+`channel` holds 255 characters, or 191 when `keys.notifiable_morph_key_type` is `uuid` or `ulid`: MySQL would otherwise refuse the unique index.
+
+<details>
+<summary><code>Specified key was too long</code> on MySQL, with migrations published before this was fixed</summary>
+
+Up to v0.4.0 the preferences migration failed on MySQL for UUID and ULID recipients. `vendor:publish` leaves a file you already have alone, so change your published `create_notification_preferences_table` migration:
+
+```php
+$table->string('channel', 191);
+```
+
+MySQL keeps the half-built `notification_preferences` table of the failed run. Drop it, it is empty, and run `php artisan migrate` again. An installation that has already migrated needs none of this.
+
+</details>
+
 <details>
 <summary>Three schema decisions worth knowing before you extend it</summary>
 
